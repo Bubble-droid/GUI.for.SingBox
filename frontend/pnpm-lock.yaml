@@ -99,6 +99,9 @@ importers:
       '@vue/tsconfig':
         specifier: ^0.9.1
         version: 0.9.1(typescript@6.0.3)(vue@3.5.45(typescript@6.0.3))
+      '@zhexin/typebox':
+        specifier: 1.15.0-alpha.8
+        version: 1.15.0-alpha.8
       eslint:
         specifier: ^10.14.0
         version: 10.14.0
@@ -975,6 +978,9 @@ packages:
         optional: true
       vue:
         optional: true
+
+  '@zhexin/typebox@1.15.0-alpha.8':
+    resolution: {integrity: sha512-CR7vuKoGGV0KnxRCE9cwqid5BepKuaVgbcRZLIpA60aX7r2iBWQmlgtJ1PuXNzS/i8oRSJhp7YdSovszQifKFA==}
 
   acorn-jsx@5.3.2:
     resolution: {integrity: sha512-rq9s+JNhf0IChjtDXxllJ7g41oZk5SlXtp0LHwyA5cejwn7vKmKp4pPri6YEePv2PU65sAsegbXtIinmDFDXgQ==}
@@ -2690,6 +2696,8 @@ snapshots:
     optionalDependencies:
       typescript: 6.0.3
       vue: 3.5.45(typescript@6.0.3)
+
+  '@zhexin/typebox@1.15.0-alpha.8': {}
 
   acorn-jsx@5.3.2(acorn@8.19.0):
     dependencies:
