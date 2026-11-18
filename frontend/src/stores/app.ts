@@ -1,3 +1,4 @@
+import type { GitHubRelease } from '@shared/types/github'
 import { defineStore } from 'pinia'
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
@@ -36,8 +37,6 @@ import {
 } from '@/utils'
 
 import AboutView from '@/components/_common/AboutView.vue'
-
-import type { GitHubRelease } from '@/features/types/github'
 
 import { useAppSettingsStore } from './appSettings'
 import { useEnvStore } from './env'

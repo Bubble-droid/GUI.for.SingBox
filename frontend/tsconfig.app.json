@@ -11,6 +11,7 @@
     "paths": {
       "@daemon/*": ["./src/features/daemon/*"],
       "@profile/*": ["./src/features/profile/*"],
+      "@shared/*": ["./src/features/shared/*"],
 
       "@/*": ["./src/*"],
       "@wails/*": ["./src/bridge/wailsjs/*"]
