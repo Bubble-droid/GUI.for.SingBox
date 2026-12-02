@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import { computed, onMounted, ref } from 'vue'
 
-import { MakeDir, OpenDir, OpenURI, ReadFile, WriteFile } from '@/bridge'
+import { AbsolutePath, GetEnv, MakeDir, OpenDir, OpenURI, ReadFile, WriteFile } from '@/bridge'
 import {
   CacheDirectory,
   ConfigDirectory,
@@ -30,6 +30,12 @@ const flagsContent = ref(defaultFlagsContent)
 
 const launchArgsText = computed(() => envStore.env.launchArgs.join(' '))
 
+const directory = ref({
+  dataDir: DataDirectory,
+  configDir: ConfigDirectory,
+  cacheDir: CacheDirectory,
+})
+
 const handleOpenFolder = async () => {
   await MakeDir(DataDirectory)
   await OpenDir(DataDirectory)
@@ -48,6 +54,20 @@ const handleOpenCacheFolder = async () => {
 const handleOpenRollingReleaseFolder = async () => {
   await MakeDir(RollingReleaseDirectory)
   await OpenDir(RollingReleaseDirectory)
+}
+
+const loadDirs = async () => {
+  const homeDir = await GetEnv('HOME')
+  const absDirs = await Promise.all(
+    [DataDirectory, ConfigDirectory, CacheDirectory].map(AbsolutePath),
+  )
+  const [data, config, cache] = absDirs.map((dir) => dir.replace(homeDir, '~'))
+
+  directory.value = {
+    dataDir: data || directory.value.dataDir,
+    configDir: config || directory.value.configDir,
+    cacheDir: cache || directory.value.cacheDir,
+  }
 }
 
 const loadFlags = async () => {
@@ -78,7 +98,10 @@ const openFlagsFile = async () => {
   }
 }
 
-onMounted(loadFlags)
+onMounted(() => {
+  loadFlags()
+  loadDirs()
+})
 </script>
 
 <template>
@@ -86,19 +109,28 @@ onMounted(loadFlags)
 
   <Card>
     <div class="px-8 py-12 flex items-center justify-between">
-      <div class="text-16 font-bold">{{ $t('settings.appFolder.name') }}</div>
+      <div class="text-16 font-bold">
+        {{ $t('settings.appFolder.name') }}
+        <span class="font-normal text-12">({{ directory.dataDir }})</span>
+      </div>
       <Button type="primary" icon="folder" @click="handleOpenFolder">
         <span class="ml-8">{{ $t('settings.appFolder.open') }}</span>
       </Button>
     </div>
     <div class="px-8 py-12 flex items-center justify-between">
-      <div class="text-16 font-bold">{{ $t('settings.appFolder.config') }}</div>
+      <div class="text-16 font-bold">
+        {{ $t('settings.appFolder.config') }}
+        <span class="font-normal text-12">({{ directory.configDir }})</span>
+      </div>
       <Button type="primary" icon="folder" @click="handleOpenConfigFolder">
         <span class="ml-8">{{ $t('settings.appFolder.openConfig') }}</span>
       </Button>
     </div>
     <div class="px-8 py-12 flex items-center justify-between">
-      <div class="text-16 font-bold">{{ $t('settings.appFolder.cache') }}</div>
+      <div class="text-16 font-bold">
+        {{ $t('settings.appFolder.cache') }}
+        <span class="font-normal text-12">({{ directory.cacheDir }})</span>
+      </div>
       <Button type="primary" icon="folder" @click="handleOpenCacheFolder">
         <span class="ml-8">{{ $t('settings.appFolder.openCache') }}</span>
       </Button>
