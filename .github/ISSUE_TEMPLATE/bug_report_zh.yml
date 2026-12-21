@@ -1,0 +1,97 @@
+name: 问题报告（中文）
+description: 反馈使用 GUI.for.SingBox 时遇到的问题
+title: "区域：描述"
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        > **提交前请确认**
+        >
+        > 请先阅读 [README](https://github.com/Bubble-droid/GUI.for.SingBox/blob/dev/README.md) 和[应用文档](https://gui-for-cores.github.io/guide/gfs/)，并搜索[已有 Issue](https://github.com/Bubble-droid/GUI.for.SingBox/issues?q=is%3Aissue)（包括已关闭的 Issue）。
+
+        **标题格式：** `区域：描述`
+
+        - 区域：问题所在的功能区域，可选 `Profile`、`Subscription`、`Plugin`、`RuleSet`、`Other`
+        - 描述：对问题的简短总结
+
+        请勿在标题或正文中填写订阅地址、节点信息、访问令牌等敏感信息。
+
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: 发生了什么
+      description: 你期望实现什么，但实际的表现又是什么？
+      placeholder: |
+        期望：
+        ...
+
+        实际：
+        ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: 可复现步骤与配置
+      description: |
+        你是如何触发这个问题的？请提供可复现的操作步骤。
+        如果涉及配置，请注意由应用管理的配置为 `data/config/*.yaml`，而不是动态生成的 `data/sing-box/*` 或其他内容。
+        如需删改配置内容，请通过应用图形界面进行操作，请勿直接手动编辑配置文件。
+      placeholder: |
+        1. 打开……
+        2. 点击……
+        3. 出现……
+
+        相关配置（位于 data/config/*.yaml）：
+        ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: 问题发生时的错误日志/信息
+      description: |
+        如果有，请提供悬浮提示信息、核心运行时日志、应用控制台日志；如果安装了日志系统插件，请提供插件内导出的日志。
+        注意隐藏日志中可能存在的敏感信息。
+        提供方式优先级：1. 导出的文件；2. 复制粘贴；3. 图片文字识别；4. 截图。图片方式应确保文字清晰可见。请勿尝试手动输入。
+        可直接将日志文件或图片拖入下方输入框，文本日志请放在代码块中。
+      placeholder: |
+        将导出的日志文件或清晰截图拖到这里；或粘贴相关日志文本（请先脱敏）。
+    validations:
+      required: false
+
+  - type: textarea
+    id: version-screenshot
+    attributes:
+      label: 应用版本截图
+      description: 请上传设置页面「关于」窗口的截图，并确保图片清晰可见。可在此处拖拽或粘贴图片。
+      placeholder: 拖拽或粘贴设置页面「关于」窗口的截图
+    validations:
+      required: true
+
+  - type: textarea
+    id: additional
+    attributes:
+      label: 其他补充
+      description: 上述未列出的其他有用信息。
+      placeholder: 如有其他补充信息，请填写在这里。
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: checklist
+    attributes:
+      label: 确认条目
+      description: 提交前请逐项确认以下内容。
+      options:
+        - label: 我已完整阅读仓库 README 内容
+          required: true
+        - label: 我已搜索过开启和已关闭的问题
+          required: true
+        - label: 我已阅读过应用文档
+          required: true
+        - label: 我已将应用更新到当前最新版本（包括预发布）
+          required: true

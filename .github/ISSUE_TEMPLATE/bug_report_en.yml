@@ -1,0 +1,97 @@
+name: Bug Report (English)
+description: Report a problem you encountered while using GUI.for.SingBox
+title: "Area: Description"
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        > **Before you submit**
+        >
+        > Please read the [README](https://github.com/Bubble-droid/GUI.for.SingBox/blob/dev/README.md) and the [application documentation](https://gui-for-cores.github.io/guide/gfs/), and search [existing issues](https://github.com/Bubble-droid/GUI.for.SingBox/issues?q=is%3Aissue) (both open and closed) first.
+
+        **Title format:** `Area: Description`
+
+        - Area: the functional area where the issue occurs. Accepted values: `Profile`, `Subscription`, `Plugin`, `RuleSet`, or `Other`
+        - Description: a brief summary of the issue
+
+        Do not include sensitive information such as subscription URLs, proxy server details, or access tokens in the title or body.
+
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: What did you expect to happen, and what actually happened?
+      placeholder: |
+        Expected:
+        ...
+
+        Actual:
+        ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps to reproduce and configuration
+      description: |
+        How can we reproduce this issue? Please provide the steps to trigger it.
+        If configuration is involved, note that configurations managed by the app are located in `data/config/*.yaml`, not the dynamically generated `data/sing-box/*` or other generated content.
+        If you need to remove or modify configuration content, please use the app's graphical interface; do not edit configuration files manually.
+      placeholder: |
+        1. Open ...
+        2. Click ...
+        3. Observe ...
+
+        Relevant configuration (in data/config/*.yaml):
+        ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Error logs / information at the time of the issue
+      description: |
+        If available, include tooltip messages, core runtime logs, application console logs, and logs exported from the logging plugin (if installed).
+        Redact any sensitive information that may appear in the logs.
+        Preferred order of submission: 1. exported files; 2. copy and paste; 3. text recognized from images (OCR); 4. screenshots. Images must have clearly legible text. Do not attempt to manually transcribe logs.
+        Drag log files or images into the field below, or paste text logs in code blocks.
+      placeholder: |
+        Drag exported log files or clear screenshots here, or paste the relevant log text (redacted).
+    validations:
+      required: false
+
+  - type: textarea
+    id: version-screenshot
+    attributes:
+      label: Application version screenshot
+      description: Upload a screenshot of the "About" window from the Settings page. Make sure the image is clearly legible. You can drag and drop or paste the image here.
+      placeholder: Drag and drop or paste a screenshot of the "About" window from the Settings page
+    validations:
+      required: true
+
+  - type: textarea
+    id: additional
+    attributes:
+      label: Additional context
+      description: Any other useful information not listed above.
+      placeholder: Add any other useful context here.
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: checklist
+    attributes:
+      label: Checklist
+      description: Please confirm each item before submitting.
+      options:
+        - label: I have read the repository README in full.
+          required: true
+        - label: I have searched both open and closed issues.
+          required: true
+        - label: I have read the application documentation.
+          required: true
+        - label: I have updated the application to the latest version (including pre-releases).
+          required: true
