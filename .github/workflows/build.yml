@@ -218,6 +218,7 @@ jobs:
     permissions: *read_perms
     env: *build_env
     strategy:
+      fail-fast: false
       matrix: ${{ fromJSON(needs.calculate_version.outputs.macos_matrix) }}
     steps:
       - *step_checkout
@@ -284,7 +285,15 @@ jobs:
   Release:
     name: Release Artifacts
     needs: [calculate_version, Build-Windows, Build-MacOS, Build-Linux]
-    if: github.ref_type == 'tag'
+    # macOS runners can be unavailable for long periods. Publish Linux/Windows
+    # artifacts as soon as those required builds succeed, even if macOS failed,
+    # was cancelled, or was skipped.
+    if: |
+      always() &&
+      github.ref_type == 'tag' &&
+      needs.calculate_version.result == 'success' &&
+      needs.Build-Linux.result == 'success' &&
+      needs.Build-Windows.result == 'success'
     permissions:
       contents: write
       id-token: write
@@ -292,12 +301,30 @@ jobs:
       artifact-metadata: write
     runs-on: ubuntu-latest
     steps:
+      - name: Checkout
+        uses: *action_checkout
+        with:
+          fetch-depth: 0
+
       - name: Download builds
         uses: *action_download
         with:
           pattern: binary-*
           path: release-assets
           merge-multiple: true
+
+      - name: Generate Release Notes
+        env:
+          RELEASE_VERSION: ${{ needs.calculate_version.outputs.version }}
+          IS_PRERELEASE: ${{ needs.calculate_version.outputs.is_prerelease }}
+          LINUX_RESULT: ${{ needs.Build-Linux.result }}
+          WINDOWS_RESULT: ${{ needs.Build-Windows.result }}
+          MACOS_RESULT: ${{ needs.Build-MacOS.result }}
+        run: |
+          python3 .github/scripts/generate_release_notes.py \
+            --version "$RELEASE_VERSION" \
+            --assets-dir release-assets \
+            --output release-notes.md
 
       - name: Attest Build Provenance
         uses: actions/attest@v4
@@ -309,6 +336,7 @@ jobs:
         with:
           tag_name: ${{ needs.calculate_version.outputs.version }}
           name: ${{ needs.calculate_version.outputs.version }}
+          body_path: release-notes.md
           fail_on_unmatched_files: true
           files: |
             release-assets/*.zip
@@ -318,7 +346,6 @@ jobs:
             release-assets/*.pkg.tar.zst
           draft: true
           prerelease: ${{ needs.calculate_version.outputs.is_prerelease == 'true' }}
-          generate_release_notes: true
 
       - name: Publish Release
         uses: *action_release
