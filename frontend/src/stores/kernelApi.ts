@@ -269,9 +269,28 @@ export const useKernelApiStore = defineStore('kernelApi', () => {
   let { promise: coreStoppedPromise, resolve: coreStoppedResolver } = Promise.withResolvers()
   let unsubscribeDaemonState: (() => void) | undefined
 
+  const appendKernelLog = (logs: string) => {
+    logs.split('\n').forEach((line) => line && logsStore.recordKernelLog(line))
+  }
+
   const recordDaemonLog = async () => {
     const logs = await readDaemonCoreLog().catch(() => '')
-    logs.split('\n').forEach((line) => line && logsStore.recordKernelLog(line))
+    appendKernelLog(logs)
+  }
+
+  const recordDaemonFailure = async (error: unknown) => {
+    // Configuration checks return the core's stderr in the daemon error data.
+    const stderr =
+      error && typeof error === 'object' && 'data' in error && typeof error.data === 'string'
+        ? error.data
+        : ''
+    if (stderr) {
+      appendKernelLog(stderr)
+      return
+    }
+    if (logsStore.isEmpty) {
+      await recordDaemonLog()
+    }
   }
 
   const waitForDaemonApi = () => waitForDaemonCoreApi(() => probeApiAvailability().then(Boolean))
@@ -454,6 +473,11 @@ export const useKernelApiStore = defineStore('kernelApi', () => {
 
       const pid = await runCoreProcess(isAlpha)
       pid && (await onCoreStarted(pid))
+    } catch (error) {
+      if (isDaemonCoreMode()) {
+        await recordDaemonFailure(error)
+      }
+      throw error
     } finally {
       starting.value = false
     }
