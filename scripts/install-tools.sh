@@ -24,7 +24,9 @@ for tool in "${TOOLS[@]}"; do
     ;;
   nfpm)
     echo "==> Installing nfpm..."
-    GOBIN="$BIN_DIR" go install github.com/goreleaser/nfpm/v2/cmd/nfpm@latest
+    # v2.49.0+ requires Go 1.27.4, while go.mod targets Go 1.27.3.
+    NFPM_VERSION="${NFPM_VERSION:-v2.48.0}"
+    GOBIN="$BIN_DIR" go install "github.com/goreleaser/nfpm/v2/cmd/nfpm@${NFPM_VERSION}"
     ;;
   *)
     echo "==> Error: Unknown tool '$tool'" >&2
