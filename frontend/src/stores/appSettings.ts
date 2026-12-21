@@ -3,6 +3,8 @@ import { ref, watch } from 'vue'
 import { parse, stringify } from 'yaml'
 
 import {
+  EventsOn,
+  GetDynamicColors,
   GetSystemProxyBypass,
   ReadFile,
   WriteFile,
@@ -129,6 +131,19 @@ export const useAppSettingsStore = defineStore('app-settings', () => {
 
   const systemTitleBarOnStartup = ref(false)
 
+  const dynamicColors = ref<App.DynamicColors>({ primary: '', secondary: '' })
+  const updateDynamicColors = (colors: App.DynamicColors) => {
+    dynamicColors.value = {
+      primary: colors.primary || '',
+      secondary: colors.secondary || '',
+    }
+  }
+  const refreshDynamicColors = async () => {
+    const colors = await ignoredError(GetDynamicColors)
+    if (colors) updateDynamicColors(colors)
+  }
+  EventsOn('dynamicColorsChanged', updateDynamicColors)
+
   const saveAppSettings = debounce((config: string) => {
     WriteFile(UserFilePath, config)
   }, 500)
@@ -157,6 +172,7 @@ export const useAppSettingsStore = defineStore('app-settings', () => {
 
     await migrateAppSettings(settings, () => WriteFile(UserFilePath, stringify(settings)))
 
+    await refreshDynamicColors()
     app.value = settings
     systemTitleBarOnStartup.value = settings.systemTitleBar
     latestUserSettings = stringify(app.value)
@@ -178,7 +194,11 @@ export const useAppSettingsStore = defineStore('app-settings', () => {
       }
     },
     color(color: App.Color, primary: string, secondary: string) {
-      if (color !== Color.Custom) {
+      if (color === Color.Dynamic) {
+        const fallback = Colors[Color.Default]
+        primary = dynamicColors.value.primary || fallback.primary
+        secondary = dynamicColors.value.secondary || fallback.secondary
+      } else if (color !== Color.Custom) {
         ;({ primary, secondary } = Colors[color] ?? { primary, secondary })
       }
       document.documentElement.style.setProperty('--primary-color', primary)
@@ -239,6 +259,12 @@ export const useAppSettingsStore = defineStore('app-settings', () => {
     }
   }
   watch(app, onAppSettingsChange, { deep: true })
+
+  watch(dynamicColors, () => {
+    if (app.value.color === Color.Dynamic) {
+      applyAppSettings.color(Color.Dynamic, app.value.primaryColor, app.value.secondaryColor)
+    }
+  })
 
   /* Apply AppTheme */
   const themeMode = ref<Extract<App.Theme, 'light' | 'dark'>>(Theme.Light)

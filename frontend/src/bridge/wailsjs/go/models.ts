@@ -1,5 +1,19 @@
 export namespace bridge {
 	
+	export class DynamicColors {
+	    primary: string;
+	    secondary: string;
+	
+	    static createFrom(source: any = {}) {
+	        return new DynamicColors(source);
+	    }
+	
+	    constructor(source: any = {}) {
+	        if ('string' === typeof source) source = JSON.parse(source);
+	        this.primary = source["primary"];
+	        this.secondary = source["secondary"];
+	    }
+	}
 	export class ExecOptions {
 	    PidFile: string;
 	    LogFile: string;

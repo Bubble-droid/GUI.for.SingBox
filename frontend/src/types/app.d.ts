@@ -1,7 +1,7 @@
 declare namespace App {
   type OS = 'windows' | 'linux' | 'darwin'
   type Theme = 'auto' | 'light' | 'dark'
-  type Color = 'default' | 'green' | 'purple' | 'custom'
+  type Color = 'default' | 'green' | 'purple' | 'custom' | 'dynamic'
   type View = 'grid' | 'list'
   type WindowStartState = 'normal' | 'minimised'
   type WebviewGpuPolicy =
@@ -24,6 +24,11 @@ declare namespace App {
     isSystemPackage: boolean
     isBinaryDirWritable: boolean
     flagsFilePath: string
+  }
+
+  interface DynamicColors {
+    primary: string
+    secondary: string
   }
 
   interface TrayContent {

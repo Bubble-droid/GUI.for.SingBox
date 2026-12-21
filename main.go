@@ -14,6 +14,7 @@ import (
 	"github.com/Bubble-droid/GUI.for.SingBox/internal/logging"
 	"github.com/Bubble-droid/GUI.for.SingBox/internal/signals"
 	"github.com/Bubble-droid/GUI.for.SingBox/internal/storage"
+	"github.com/Bubble-droid/GUI.for.SingBox/internal/theme"
 
 	"github.com/wailsapp/wails/v2"
 	"github.com/wailsapp/wails/v2/pkg/logger"
@@ -143,6 +144,7 @@ func main() {
 		OnStartup: func(ctx context.Context) {
 			app.Ctx = ctx
 			bridge.Startup(assets)
+			theme.StartWatch(ctx)
 
 			if cmd.Action == cli.ActionQuit {
 				go func() {

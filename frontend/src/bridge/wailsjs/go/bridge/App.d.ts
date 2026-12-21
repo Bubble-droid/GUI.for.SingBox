@@ -42,6 +42,8 @@ export function FileExists(arg1:string):Promise<bridge.FlagResult>;
 
 export function FileSHA256(arg1:string):Promise<bridge.FlagResult>;
 
+export function GetDynamicColors():Promise<bridge.DynamicColors>;
+
 export function GetEnv(arg1:string):Promise<any>;
 
 export function GetInterfaces():Promise<bridge.FlagResult>;

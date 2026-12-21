@@ -41,6 +41,7 @@ export enum Color {
   Green = 'green',
   Purple = 'purple',
   Custom = 'custom',
+  Dynamic = 'dynamic',
 }
 
 export enum Branch {

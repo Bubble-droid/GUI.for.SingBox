@@ -682,6 +682,7 @@ export default {
       green: 'Green',
       purple: 'Purple',
       custom: 'Custom',
+      dynamic: 'Dynamic',
       primary: 'Primary',
       secondary: 'Secondary',
     },

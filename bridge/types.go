@@ -67,6 +67,11 @@ type FlagResult struct {
 	Data string `json:"data"`
 }
 
+type DynamicColors struct {
+	Primary   string `json:"primary"`
+	Secondary string `json:"secondary"`
+}
+
 type ServerOptions struct {
 	Cert          string
 	Key           string

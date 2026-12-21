@@ -139,6 +139,10 @@ export const ColorOptions = [
     label: 'settings.color.custom',
     value: Color.Custom,
   },
+  {
+    label: 'settings.color.dynamic',
+    value: Color.Dynamic,
+  },
 ]
 
 export const WindowStateOptions = [

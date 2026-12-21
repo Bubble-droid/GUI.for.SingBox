@@ -82,6 +82,10 @@ export function FileSHA256(arg1) {
   return window['go']['bridge']['App']['FileSHA256'](arg1);
 }
 
+export function GetDynamicColors() {
+  return window['go']['bridge']['App']['GetDynamicColors']();
+}
+
 export function GetEnv(arg1) {
   return window['go']['bridge']['App']['GetEnv'](arg1);
 }

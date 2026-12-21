@@ -55,6 +55,8 @@ export const SetSystemDNS = async (servers: string, services: string[] = []) => 
   return data
 }
 
+export const GetDynamicColors = Bridge.GetDynamicColors
+
 export const GetSystemProxyBypass = async () => {
   const { flag, data } = await Bridge.GetSystemProxyBypass()
   if (!flag) {
