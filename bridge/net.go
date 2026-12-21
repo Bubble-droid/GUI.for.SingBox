@@ -59,6 +59,10 @@ func (a *App) Requests(method string, url string, headers map[string]string, bod
 	}
 	defer resp.Body.Close()
 
+	if !isHTTPSuccess(resp.StatusCode) {
+		return readHTTPError(resp)
+	}
+
 	if options.Stream != "" && strings.Contains(strings.ToLower(resp.Header.Get("Content-Type")), "text/event-stream") {
 		runtime.EventsEmit(a.Ctx, options.Stream, map[string]any{
 			"type":    "response",
@@ -282,6 +286,10 @@ func (a *App) Download(method string, url string, path string, headers map[strin
 	}
 	defer resp.Body.Close()
 
+	if !isHTTPSuccess(resp.StatusCode) {
+		return readHTTPError(resp)
+	}
+
 	path = resolvePath(path)
 
 	err = os.MkdirAll(filepath.Dir(path), os.ModePerm)
@@ -399,7 +407,23 @@ func (a *App) Upload(method string, url string, path string, headers map[string]
 		return HTTPResult{false, 500, nil, err.Error()}
 	}
 
+	if !isHTTPSuccess(resp.StatusCode) {
+		return HTTPResult{false, resp.StatusCode, resp.Header, string(b)}
+	}
+
 	return HTTPResult{true, resp.StatusCode, resp.Header, string(b)}
+}
+
+func isHTTPSuccess(status int) bool {
+	return status >= http.StatusOK && status < http.StatusMultipleChoices
+}
+
+func readHTTPError(resp *http.Response) HTTPResult {
+	b, err := io.ReadAll(resp.Body)
+	if err != nil {
+		return HTTPResult{false, resp.StatusCode, resp.Header, err.Error()}
+	}
+	return HTTPResult{false, resp.StatusCode, resp.Header, string(b)}
 }
 
 func (wt *WriteTracker) Write(p []byte) (n int, err error) {

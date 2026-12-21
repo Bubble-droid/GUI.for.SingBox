@@ -4,6 +4,7 @@ import { EventsOn, EventsOff, EventsEmit } from '@wails/runtime/runtime'
 import { RequestMethod } from '@/enums/app'
 import { sampleID, transformRequestUrl, getUserAgent } from '@/utils'
 import { GetRequestProxy } from '@/utils/helper'
+import { HttpError, isHttpSuccess } from '@/utils/http'
 
 interface NetOptions {
   Mode?: 'Binary' | 'Text'
@@ -78,8 +79,9 @@ const mergeRequestOptions = async (options: Request['options']) => {
 }
 
 const transformResponseHeaders = (
-  headers: Record<string, string | string[]>,
+  headers: Record<string, string | string[]> | null | undefined,
 ): Response['headers'] => {
+  if (!headers) return {}
   return Object.fromEntries(
     Object.entries(headers).map(([key, value]) => [key, value.length > 1 ? value : value[0]!]),
   )
@@ -111,6 +113,34 @@ const transformRequest = async (
 
   const transformedReqOpts = await mergeRequestOptions(options)
   return [transformedHeaders, body, transformedReqOpts] as const
+}
+
+const createRequestError = (
+  status: Response['status'],
+  headers: Record<string, string | string[]> | null | undefined,
+  body: Response['body'],
+) => {
+  const transformedHeaders = transformResponseHeaders(headers)
+  const transformedBody = transformResponseBody(body, transformedHeaders)
+
+  if (headers != null && status > 0 && !isHttpSuccess(status)) {
+    return new HttpError(status, transformedBody, transformedHeaders)
+  }
+
+  return new Error(
+    typeof transformedBody === 'string' ? transformedBody : JSON.stringify(transformedBody),
+  )
+}
+
+const ensureHttpSuccess = (result: {
+  flag: boolean
+  status: number
+  headers: Record<string, string[]> | null | undefined
+  body: string
+}) => {
+  if (!result.flag || !isHttpSuccess(result.status)) {
+    throw createRequestError(result.status, result.headers, result.body)
+  }
 }
 
 const transformResponse = <T = any>(
@@ -150,12 +180,7 @@ const requestWithProgress = (fnName: 'Download' | 'Upload') => {
       EventsOn(progressEvent, progress!)
     }
 
-    const {
-      flag,
-      status,
-      headers: respHeaders,
-      body: respBody,
-    } = await Bridge[fnName](
+    const result = await Bridge[fnName](
       method,
       transformRequestUrl(url),
       path,
@@ -168,9 +193,9 @@ const requestWithProgress = (fnName: 'Download' | 'Upload') => {
       EventsOff(progressEvent)
     }
 
-    if (!flag) throw respBody
+    ensureHttpSuccess(result)
 
-    return transformResponse(status, respHeaders, respBody)
+    return transformResponse(result.status, result.headers, result.body)
   }
 }
 
@@ -183,16 +208,17 @@ const requestWithBody = (method: Extract<App.RequestMethod, 'PUT' | 'POST' | 'PA
   ) => {
     const [_headers, _body, _options] = await transformRequest(headers, body, options)
 
-    const {
-      flag,
-      status,
-      headers: respHeaders,
-      body: respBody,
-    } = await Bridge.Requests(method, transformRequestUrl(url), _headers, _body, _options)
+    const result = await Bridge.Requests(
+      method,
+      transformRequestUrl(url),
+      _headers,
+      _body,
+      _options,
+    )
 
-    if (!flag) throw respBody
+    ensureHttpSuccess(result)
 
-    return transformResponse<T>(status, respHeaders, respBody)
+    return transformResponse<T>(result.status, result.headers, result.body)
   }
 }
 
@@ -204,16 +230,11 @@ const requestWithoutBody = (methd: Extract<App.RequestMethod, 'GET' | 'HEAD' | '
   ) => {
     const [_headers, , _options] = await transformRequest(headers, null, options)
 
-    const {
-      flag,
-      status,
-      headers: respHeaders,
-      body,
-    } = await Bridge.Requests(methd, transformRequestUrl(url), _headers, '', _options)
+    const result = await Bridge.Requests(methd, transformRequestUrl(url), _headers, '', _options)
 
-    if (!flag) throw body
+    ensureHttpSuccess(result)
 
-    return transformResponse<T>(status, respHeaders, body)
+    return transformResponse<T>(result.status, result.headers, result.body)
   }
 }
 
@@ -240,28 +261,30 @@ export const Requests = async <T = any>(options: RequestWithAutoTransform) => {
     })
   }
 
-  const {
-    flag,
-    status,
-    headers: respHeaders,
-    body: respBody,
-  } = await Bridge.Requests(
-    method.toUpperCase(),
-    transformRequestUrl(url),
-    reqHeaders,
-    reqBody,
-    finalReqOpts,
-  )
+  let result: Awaited<ReturnType<typeof Bridge.Requests>>
+  try {
+    result = await Bridge.Requests(
+      method.toUpperCase(),
+      transformRequestUrl(url),
+      reqHeaders,
+      reqBody,
+      finalReqOpts,
+    )
+    ensureHttpSuccess(result)
+  } catch (error) {
+    if (streamEvent) EventsOff(streamEvent)
+    throw error
+  }
 
-  if (!flag) throw respBody
-
-  const transformedHeaders = transformResponseHeaders(respHeaders)
+  const transformedHeaders = transformResponseHeaders(result.headers)
   const transformBody = options.autoTransformBody ?? true
 
   return {
-    status,
+    status: result.status,
     headers: transformedHeaders,
-    body: transformBody ? transformResponseBody<T>(respBody, transformedHeaders) : (respBody as T),
+    body: transformBody
+      ? transformResponseBody<T>(result.body, transformedHeaders)
+      : (result.body as T),
   }
 }
 

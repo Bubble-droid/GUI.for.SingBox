@@ -145,9 +145,6 @@ export const getProxyDelay = async (proxy: string, url: string, timeout: number,
   if (status === 204) {
     return null as unknown as Record<string, number>
   }
-  if ([504, 401, 503].includes(status)) {
-    throw body?.message ?? body
-  }
   return body as Record<string, number>
 }
 

@@ -1,5 +1,7 @@
 import { parse } from 'yaml'
 
+import { HttpError } from '@/utils/http'
+
 type Method = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE'
 
 enum ResponseType {
@@ -66,9 +68,21 @@ export class Request {
       return null as T
     }
 
-    if ([504, 401, 503].includes(res.status)) {
-      const { message } = await res.json()
-      throw message
+    if (!res.ok) {
+      const text = await res.text()
+      let body: unknown = text
+      if (text) {
+        try {
+          body = JSON.parse(text)
+        } catch {
+          // Keep the raw response text when it is not JSON.
+        }
+      }
+      const headers: Record<string, string> = {}
+      res.headers.forEach((value, key) => {
+        headers[key] = value
+      })
+      throw new HttpError(res.status, body, headers, res.statusText)
     }
 
     if (this.responseType === ResponseType.TEXT) {
