@@ -10,7 +10,7 @@ import {
 } from '@/constant/app'
 import { OS } from '@/enums/app'
 import { useAppSettingsStore, useEnvStore } from '@/stores'
-import { APP_TITLE, message } from '@/utils'
+import { APP_TITLE, isDev, message } from '@/utils'
 
 const appSettings = useAppSettingsStore()
 const envStore = useEnvStore()
@@ -148,6 +148,13 @@ onMounted(() => {
     <div class="px-8 py-12 flex items-center justify-between">
       <div class="text-16 font-bold">{{ $t('settings.updateIncludePrerelease') }}</div>
       <Switch v-model="appSettings.app.updateIncludePrerelease" />
+    </div>
+    <div class="px-8 py-12 flex items-center justify-between">
+      <div class="text-16 font-bold">
+        {{ $t('settings.backendLog') }}
+        <span class="font-normal text-12">({{ $t('settings.needRestart') }})</span>
+      </div>
+      <Switch v-model="appSettings.app.backendLog" :disabled="isDev" />
     </div>
     <div class="px-8 py-12 flex items-center justify-between">
       <div class="text-16 font-bold">{{ $t('settings.realMemoryUsage') }}</div>

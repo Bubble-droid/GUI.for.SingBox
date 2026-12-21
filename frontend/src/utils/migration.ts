@@ -85,6 +85,10 @@ export const migrateAppSettings = async (
     settings.updateIncludePrerelease = false
     needSync = true
   }
+  if (settings.backendLog === undefined) {
+    settings.backendLog = false
+    needSync = true
+  }
   // Rolling release is globally disabled
   if (settings.rollingRelease !== false) {
     settings.rollingRelease = false

@@ -11,6 +11,7 @@ import (
 
 	"github.com/Bubble-droid/GUI.for.SingBox/bridge"
 	"github.com/Bubble-droid/GUI.for.SingBox/internal/cli"
+	"github.com/Bubble-droid/GUI.for.SingBox/internal/logging"
 	"github.com/Bubble-droid/GUI.for.SingBox/internal/signals"
 	"github.com/Bubble-droid/GUI.for.SingBox/internal/storage"
 
@@ -34,6 +35,10 @@ var icon []byte
 var appIcon []byte
 
 func main() {
+	// Default to silent before the persisted setting is loaded; dev builds
+	// keep logging regardless of the setting.
+	logging.Configure(false)
+
 	cmd := cli.HandleFlags(os.Args[1:])
 	if cmd.Action == cli.ActionExit {
 		os.Exit(cmd.ExitCode)
@@ -52,6 +57,7 @@ func main() {
 		Portable:         launch.Portable,
 		WindowStartState: launch.WindowStartState,
 	})
+	appLogger := logging.Configure(bridge.Config.BackendLog)
 
 	windowStartState := options.Normal
 	if bridge.Env.WindowStartState == bridge.WindowStartStateMinimised {
@@ -180,6 +186,7 @@ func main() {
 			app,
 		},
 		LogLevel: logger.INFO,
+		Logger:   appLogger,
 		Debug: options.Debug{
 			OpenInspectorOnStartup: true,
 		},

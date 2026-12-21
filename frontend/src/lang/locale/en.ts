@@ -763,6 +763,7 @@ export default {
     contentProtectionTips: 'Blocks screen capture (Restart Required)',
     rollingRelease: 'Enable Rolling Release',
     updateIncludePrerelease: 'Include Pre-release Versions in Updates',
+    backendLog: 'Print backend logs to stdout',
     debugModalSideBySide: 'Open modals side by side',
     debugOutline: 'Show component outlines',
     debugNoAnimation: 'Disable animations',

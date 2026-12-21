@@ -761,6 +761,7 @@ export default {
     contentProtectionTips: '防止屏幕录制/共享软件捕获窗口内容(重启生效)',
     rollingRelease: '启用滚动发行',
     updateIncludePrerelease: '更新包含预发布版本',
+    backendLog: '将后端日志输出到标准输出',
     debugModalSideBySide: '使用左右标签布局',
     debugOutline: '组件轮廓',
     debugNoAnimation: '禁用动画',

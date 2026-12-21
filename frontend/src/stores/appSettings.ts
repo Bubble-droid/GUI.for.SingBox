@@ -117,6 +117,7 @@ export const useAppSettingsStore = defineStore('app-settings', () => {
     addGroupToMenu: false,
     rollingRelease: false,
     updateIncludePrerelease: false,
+    backendLog: false,
     debugModalSideBySide: false,
     debugOutline: false,
     debugNoAnimation: false,

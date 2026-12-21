@@ -121,6 +121,7 @@ declare namespace App {
     multipleInstance: boolean
     rollingRelease: boolean
     updateIncludePrerelease: boolean
+    backendLog: boolean
     debugModalSideBySide: boolean
     debugOutline: boolean
     debugNoAnimation: boolean

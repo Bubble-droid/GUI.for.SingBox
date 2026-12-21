@@ -109,6 +109,7 @@ type AppConfig struct {
 	MultipleInstance  bool `yaml:"multipleInstance"`
 	RollingRelease    bool `yaml:"rollingRelease" default:"true"`
 	SystemTitleBar    bool `yaml:"systemTitleBar"`
+	BackendLog        bool `yaml:"backendLog"`
 }
 
 type TrayContent struct {
