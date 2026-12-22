@@ -305,6 +305,7 @@ jobs:
         uses: *action_checkout
         with:
           fetch-depth: 0
+          fetch-tags: true
 
       - name: Download builds
         uses: *action_download

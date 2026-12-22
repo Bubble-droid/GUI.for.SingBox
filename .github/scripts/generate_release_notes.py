@@ -51,7 +51,10 @@ STATUS_LABELS = {
     "success": "✅ 成功",
     "failure": "❌ 失败",
     "cancelled": "⚠️ 已取消",
+    "abandoned": "⚠️ 已放弃（runner 不可用）",
     "skipped": "⏭️ 已跳过",
+    "timed_out": "⏱️ 已超时",
+    "startup_failure": "❌ 启动失败",
     "unknown": "❔ 未知",
 }
 PLATFORM_ORDER = ("Linux", "Windows", "macOS", "Other")
@@ -280,7 +283,9 @@ def render_notes(args: argparse.Namespace) -> str:
 
     previous = previous_tag(version)
     rev_range = f"{previous}..HEAD" if previous else "HEAD"
-    commits = parse_commits(rev_range)
+    all_commits = parse_commits(rev_range)
+    total_commits = len(all_commits)
+    commits = all_commits[: args.max_commits] if args.max_commits > 0 else all_commits
 
     lines: list[str] = [f"# GUI.for.SingBox {version}", ""]
 
@@ -306,13 +311,16 @@ def render_notes(args: argparse.Namespace) -> str:
             "| --- | --- |",
             f"| 版本 | `{version}` |",
             f"| 类型 | {'预发布（Pre-release）' if prerelease else '正式版（Stable）'} |",
-            f"| 提交数 | {len(commits)} |",
+            f"| 提交数 | {total_commits} |",
         ]
     )
 
+    if len(commits) < total_commits:
+        lines.append(f"| 说明 | 以下仅列出最近 {len(commits)} 个提交 |")
+
     if previous:
         lines.append(
-            f"| 对比基线 | [`{previous}`](https://github.com/{repository}/releases/tag/{previous}) |"
+            f"| 对比基线 | [`{previous}`](https://github.com/{repository}/tree/{previous}) |"
         )
         lines.append(
             f"| 完整变更 | [查看 {previous}...{version}]"
@@ -379,6 +387,12 @@ def main() -> int:
         "--assets-dir",
         default="release-assets",
         help="Directory containing the downloaded release assets",
+    )
+    parser.add_argument(
+        "--max-commits",
+        type=int,
+        default=150,
+        help="Maximum number of commits to list (0 to list all)",
     )
     parser.add_argument(
         "--output",
