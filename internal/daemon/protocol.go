@@ -5,6 +5,8 @@ package daemon
 import (
 	"encoding/json"
 	"fmt"
+
+	"github.com/Bubble-droid/GUI.for.SingBox/internal/build"
 )
 
 const (
@@ -18,8 +20,13 @@ const (
 	MaxLogTail = 1 << 20
 )
 
-// Version is the daemon build version, set by -ldflags.
-var Version = "dev"
+// Version is the daemon build version, injected through the shared build info.
+var Version = func() string {
+	if build.GitVersion != build.Unknown {
+		return build.GitVersion
+	}
+	return "dev"
+}()
 
 // JSON-RPC error codes used by the daemon protocol.
 const (

@@ -405,7 +405,7 @@ build_daemon() {
   echo "==> Building Linux core daemon (${ARCH})..."
   mkdir -p "$BIN_DIR"
   CGO_ENABLED=0 GOOS=linux GOARCH="$ARCH" go build -trimpath -buildvcs=false \
-    -ldflags "-s -w -X '${GO_MODULE}/internal/daemon.Version=${APP_VERSION}'" \
+    -ldflags "$LDFLAGS_PACKAGE" \
     -o "${BIN_DIR}/${PKG_NAME}-daemon" ./cmd/daemon
   touch "$DAEMON_MARKER"
 }
