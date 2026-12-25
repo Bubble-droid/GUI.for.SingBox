@@ -91,13 +91,23 @@ arm64) SYS_ARCH="aarch64" ;;
 esac
 
 # === buildinfo ldflags ===
+# Freeze package timestamps and BuildDate at script start, like makepkg does.
+# Respect an explicit SOURCE_DATE_EPOCH for reproducible builds.
+SOURCE_DATE_EPOCH="${SOURCE_DATE_EPOCH:-$(date +%s)}"
+export SOURCE_DATE_EPOCH
+
 GIT_COMMIT="$(git rev-parse HEAD 2>/dev/null || echo unknown)"
-if git diff --quiet 2>/dev/null && git diff --cached --quiet 2>/dev/null; then
+if [[ -z "$(git status --porcelain 2>/dev/null)" ]]; then
   GIT_TREE_STATE="clean"
 else
   GIT_TREE_STATE="dirty"
 fi
-BUILD_DATE="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+format_epoch() {
+  local epoch="$1"
+  date -u -d "@${epoch}" +%Y-%m-%dT%H:%M:%SZ 2>/dev/null ||
+    date -u -r "${epoch}" +%Y-%m-%dT%H:%M:%SZ
+}
+BUILD_DATE="$(format_epoch "$SOURCE_DATE_EPOCH")"
 BUILT_BY="${PACKAGER:-unknown}"
 
 # Build flags
@@ -112,6 +122,9 @@ LDFLAGS=(
   "-X '${GO_MODULE}/internal/build.BuiltBy=${BUILT_BY}'"
 )
 LDFLAGS_BASE="${LDFLAGS[*]}"
+# Release binaries are stripped explicitly, matching PKGBUILD's -s -w and
+# !strip options so upstream cores are packaged unchanged.
+LDFLAGS_RELEASE="-s -w ${LDFLAGS_BASE}"
 
 # Dedicated Linux package binary: inject the system package flag so package
 # installs always use the per-user directories. Builds without the flag keep
@@ -119,7 +132,7 @@ LDFLAGS_BASE="${LDFLAGS[*]}"
 PACKAGE_LDFLAGS=(
   "-X '${GO_MODULE}/internal/build.SystemPackage=true'"
 )
-LDFLAGS_PACKAGE="${LDFLAGS_BASE} ${PACKAGE_LDFLAGS[*]}"
+LDFLAGS_PACKAGE="${LDFLAGS_RELEASE} ${PACKAGE_LDFLAGS[*]}"
 
 # Records that build/bin/gui-for-singbox was produced by
 # build-linux-package, so packaging steps can reuse it across make runs.
@@ -352,7 +365,7 @@ build_frontend() {
 
 build_windows() {
   echo "==> Building Windows binary (${ARCH})..."
-  GOOS=windows GOARCH="$ARCH" "$WALIS_BIN" build "${WAILS_FLAGS[@]}" -ldflags "$LDFLAGS_BASE" -o "${APP_NAME}.exe"
+  GOOS=windows GOARCH="$ARCH" "$WALIS_BIN" build "${WAILS_FLAGS[@]}" -ldflags "$LDFLAGS_RELEASE" -o "${APP_NAME}.exe"
   (
     cd "$BIN_DIR" &&
       powershell -Command "Compress-Archive -Path '${APP_NAME}.exe' -DestinationPath '${APP_NAME}-${ARCHIVE_VERSION}-windows-${ARCH}.zip' -Force"
@@ -362,7 +375,7 @@ build_windows() {
 build_macos() {
   patch_macos
   echo "==> Building macOS binary (${ARCH})..."
-  GOFLAGS="-mod=vendor" GOOS=darwin GOARCH="$ARCH" "$WALIS_BIN" build "${WAILS_FLAGS[@]}" -ldflags "$LDFLAGS_BASE" -o "$APP_NAME"
+  GOFLAGS="-mod=vendor" GOOS=darwin GOARCH="$ARCH" "$WALIS_BIN" build "${WAILS_FLAGS[@]}" -ldflags "$LDFLAGS_RELEASE" -o "$APP_NAME"
   (
     cd "$BIN_DIR" &&
       tar -czvf "${APP_NAME}-${ARCHIVE_VERSION}-darwin-${ARCH}.tar.gz" "${APP_NAME}.app"
@@ -372,7 +385,7 @@ build_macos() {
 
 build_linux() {
   echo "==> Building Linux binary (${ARCH})..."
-  GOOS=linux GOARCH="$ARCH" "$WALIS_BIN" build "${WAILS_FLAGS[@]}" -ldflags "$LDFLAGS_BASE" -tags webkit2_41 -o "$PKG_NAME"
+  GOOS=linux GOARCH="$ARCH" "$WALIS_BIN" build "${WAILS_FLAGS[@]}" -ldflags "$LDFLAGS_RELEASE" -tags webkit2_41 -o "$PKG_NAME"
   rm -f "$LINUX_PACKAGE_MARKER"
   rm -f "$DAEMON_MARKER"
   (
@@ -392,7 +405,7 @@ build_daemon() {
   echo "==> Building Linux core daemon (${ARCH})..."
   mkdir -p "$BIN_DIR"
   CGO_ENABLED=0 GOOS=linux GOARCH="$ARCH" go build -trimpath -buildvcs=false \
-    -ldflags "-X '${GO_MODULE}/internal/daemon.Version=${APP_VERSION}'" \
+    -ldflags "-s -w -X '${GO_MODULE}/internal/daemon.Version=${APP_VERSION}'" \
     -o "${BIN_DIR}/${PKG_NAME}-daemon" ./cmd/daemon
   touch "$DAEMON_MARKER"
 }
@@ -503,6 +516,7 @@ Environment variable overrides:
   ARCH                 - Override architecture (default: $(go env GOARCH))
   APP_VERSION          - Override version tag (default: git describe or v0.0.0-dev)
   PACKAGER             - Override package maintainer info
+  SOURCE_DATE_EPOCH    - Unix timestamp for BuildDate and package metadata (default: current time)
 
 Examples:
   $execName init
