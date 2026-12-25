@@ -31,8 +31,11 @@ case "${1:-}" in
   ;;
 esac
 
-systemctl stop "$SERVICE_UNIT"
+# Stop the socket before the service so it cannot reactivate the daemon, and
+# avoid systemd's warning about stopping a service while its triggering socket
+# is still active.
 systemctl disable --now "$SOCKET_UNIT"
+systemctl stop "$SERVICE_UNIT"
 systemctl daemon-reload
 
 exit 0
