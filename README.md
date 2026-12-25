@@ -28,7 +28,7 @@ The interface is inherited from upstream; the [upstream live demo](https://gui-f
 
 | Area | What this fork adds or changes |
 | --- | --- |
-| Linux packages and cores | `.deb`, `.rpm`, and Arch `.pkg.tar.zst` packages, plus a portable Linux `.tar.gz`; system packages bundle checksum-pinned stable and alpha sing-box cores, a launcher wrapper, shell completions, desktop integration, and a polkit rule for systemd-resolved DNS changes. |
+| Linux packages and cores | `.deb`, `.rpm`, and Arch `.pkg.tar.zst` packages, plus a portable Linux `.tar.gz`; system packages bundle checksum-pinned stable and alpha sing-box cores, a launcher wrapper, shell completions, and desktop integration. |
 | Linux system core daemon | System packages manage the core through `gui-for-singbox-daemon`, activated on demand by systemd socket activation. The core runs as root via a privileged `gui-for-singbox` group; system package mode does not use setcap, sudo, or pkexec. |
 | Storage and config | Per-user XDG-aware data/config/cache directories on Linux (`gui-for-singbox`), managed config files in `data/config/*.yaml`, portable mode, explicit `--data-dir`, automatic legacy config migration, and config/cache folder shortcuts. |
 | CLI and launch flags | One-shot `--data-dir`, `--portable`, and `--window-start-state`; persistent user-level `flags.conf` with an editor/reload UI, current launch-argument display, data-directory-scoped single-instance locking, and window start state carried into autostart. |

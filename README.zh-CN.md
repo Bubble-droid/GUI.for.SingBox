@@ -28,7 +28,7 @@
 
 | 方面 | 本 fork 新增或改动 |
 | --- | --- |
-| Linux 软件包与核心 | 提供 `.deb`、`.rpm`、Arch `.pkg.tar.zst` 软件包以及 Linux 便携 `.tar.gz`；系统包内置由校验和锁定的 stable/alpha sing-box 核心、启动包装脚本、Shell 补全、桌面集成，以及用于 systemd-resolved DNS 修改的 polkit 规则。 |
+| Linux 软件包与核心 | 提供 `.deb`、`.rpm`、Arch `.pkg.tar.zst` 软件包以及 Linux 便携 `.tar.gz`；系统包内置由校验和锁定的 stable/alpha sing-box 核心、启动包装脚本、Shell 补全和桌面集成。 |
 | Linux 系统核心守护进程 | 系统包通过 `gui-for-singbox-daemon` 管理核心，由 systemd socket activation 按需启动。核心作为 root 运行，权限由特权组 `gui-for-singbox` 控制；系统包模式不使用 setcap、sudo 或 pkexec。 |
 | 存储与配置 | Linux 上使用 XDG 感知的用户级数据/配置/缓存目录（目录名 `gui-for-singbox`），应用管理的配置位于 `data/config/*.yaml`，支持便携模式、显式 `--data-dir`、旧配置自动迁移，以及配置/缓存文件夹快捷入口。 |
 | 命令行与启动参数 | 单次生效的 `--data-dir`、`--portable`、`--window-start-state`；固定的用户级持久化 `flags.conf` 及编辑/重新加载界面、本次启动参数展示、按数据目录区分的单实例锁，以及自启动时携带窗口启动状态。 |
