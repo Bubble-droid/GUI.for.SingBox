@@ -77,7 +77,10 @@ esac
 # Version string conversions
 ARCHIVE_VERSION="${APP_VERSION#v}"
 PKG_VERSION="${ARCHIVE_VERSION//-/\~}"
-ARCH_PKG_VERSION="${ARCHIVE_VERSION//-/}"
+# Match PKGBUILD's pkgver() style:
+# v2.0.0-alpha.3-4-gabcdef0 -> 2.0.0alpha.3.r4.gabcdef0
+ARCH_PKG_VERSION="$(printf '%s\n' "$APP_VERSION" |
+  sed -e 's/^v//' -e 's/-\([0-9][0-9]*\)-g/\.r\1\.g/' -e 's/-//g')"
 
 # Target architectures
 DEB_ARCH="$ARCH"
