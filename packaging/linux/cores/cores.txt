@@ -5,10 +5,10 @@
 #
 # Update a channel here; the checksum rows do not repeat the version.
 
-stable 1.14.10
-alpha 1.15.0-beta.4
+stable 1.14.11
+alpha 1.15.0-beta.6
 
-stable amd64 d3d8e6ae8dc5051e69266dbd07e8109e14ef9b612ae73542dfbfe10d65577e91
-stable arm64 2a169072eb9a7e20f160ca6bc2d41f0ccb9aa5a3430bf2bc1abd8933921f5ab2
-alpha amd64 1b693e01782eb17333e4535fa5e977445d53f34ac31baedc4c10e89c1a273159
-alpha arm64 6a8be0190c4fb5c3087f16405ea1103c8431cf823ca23ea5474107816516a5f2
+stable amd64 26299981d00bdacfd90e9da65f11af8a8e3f8c26f46f678a5ea3982d40db196f
+stable arm64 766ff3b868dff8fc6cc0020acddab960bedb47d1a375a302d24062e0dc12ff8f
+alpha amd64 0bbf1a1aa2c100b5a7be9ca089b36cae26fe3c67b8cddf65161b87d0140a1e36
+alpha arm64 8fdf2bc5085b7b44c2f9002103b788b6e4869e615a7874458a00b1806ee3310d
