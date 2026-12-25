@@ -31,7 +31,7 @@ case "${1:-}" in
   ;;
 esac
 
-systemctl disable --now "$SERVICE_UNIT"
+systemctl stop "$SERVICE_UNIT"
 systemctl disable --now "$SOCKET_UNIT"
 systemctl daemon-reload
 
