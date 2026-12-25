@@ -177,6 +177,7 @@ Linux 上默认的用户级位置如下：
 | `ARCH` | `go env GOARCH` | 构建和打包的目标架构。 |
 | `APP_VERSION` | `git describe --tags --always --match="v*.*.*"` 或 `v0.0.0-dev` | 注入二进制、前端和软件包命名的版本号。 |
 | `PACKAGER` | Git 配置中的 `user.name <user.email>`，否则为 `Unknown Packager <user@example.com>` | 软件包维护者信息。 |
+| `SOURCE_DATE_EPOCH` | 当前 Unix 时间 | 作为 `BuildDate` 注入并用于软件包时间戳的 Unix 时间戳；可复现构建时可显式指定。 |
 
 示例：
 
@@ -195,6 +196,18 @@ ARCH=arm64 APP_VERSION=v1.2.3 PACKAGER="Your Name <you@example.com>" make packag
 ```
 
 内置核心清单与校验和更新流程见 [`packaging/linux/cores/README.md`](packaging/linux/cores/README.md)。
+
+## Arch Linux 原生 PKGBUILD（手动使用）
+
+Arch Linux 打包配方独立维护在 [`gui-for-singbox-arch`](https://github.com/Bubble-droid/gui-for-singbox-arch) 仓库，不接入本仓库的 Makefile、`scripts/task.sh` 或 GitHub Actions，也不替代 nFPM 的 `make package-pacman`。
+
+```bash
+git clone https://github.com/Bubble-droid/gui-for-singbox-arch.git
+cd gui-for-singbox-arch
+makepkg -si
+```
+
+该仓库跟踪本 fork 的 `dev` 分支，每次构建会获取最新提交并据此生成包版本。alpha 核心默认不捆绑，需要时在同仓库的 `gui-for-singbox-alpha-core` 目录执行 `makepkg -si`。两个仓库的 Git 历史相互独立，打包仓库的变更不会影响本仓库。
 
 ## 文档与反馈
 

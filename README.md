@@ -177,6 +177,7 @@ Environment overrides:
 | `ARCH` | `go env GOARCH` | Target architecture for builds and packages. |
 | `APP_VERSION` | `git describe --tags --always --match="v*.*.*"` or `v0.0.0-dev` | Version injected into binaries, frontend, and package names. |
 | `PACKAGER` | Git config `user.name <user.email>`, or `Unknown Packager <user@example.com>` | Package maintainer information. |
+| `SOURCE_DATE_EPOCH` | Current Unix time | Unix timestamp embedded as `BuildDate` and used for package timestamps; set it for reproducible builds. |
 
 Examples:
 
@@ -195,6 +196,18 @@ ARCH=arm64 APP_VERSION=v1.2.3 PACKAGER="Your Name <you@example.com>" make packag
 ```
 
 See [`packaging/linux/cores/README.md`](packaging/linux/cores/README.md) for the bundled core manifest and checksum update workflow.
+
+## Arch Linux PKGBUILD (manual)
+
+Arch Linux packaging is maintained in the separate [`gui-for-singbox-arch`](https://github.com/Bubble-droid/gui-for-singbox-arch) repository. It is not wired into this repository's Makefile, `scripts/task.sh`, or GitHub Actions, and does not replace the nFPM `make package-pacman` target.
+
+```bash
+git clone https://github.com/Bubble-droid/gui-for-singbox-arch.git
+cd gui-for-singbox-arch
+makepkg -si
+```
+
+The repository tracks this fork's `dev` branch and derives the package version from the latest fetched commit. The alpha core is not bundled by default; build it with `makepkg -si` from the `gui-for-singbox-alpha-core` directory in the same repository when needed. The two repositories have independent Git histories, so changes in the packaging repository do not affect this one.
 
 ## Documentation and support
 
