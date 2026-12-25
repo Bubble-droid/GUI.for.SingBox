@@ -1,8 +1,9 @@
 #!/bin/sh
 # Post-remove script for gui-for-singbox (every Linux package format).
 #
-# On package upgrades the daemon keeps running; only real removals stop it.
-# State and configuration under /var/lib/gui-for-singbox are always preserved.
+# The daemon is stopped in preremove.sh. This script only reports what the
+# package manager leaves behind; state and configuration under
+# /var/lib/gui-for-singbox are always preserved.
 #
 # Removal vs upgrade is detected from the package-manager scriptlet arguments:
 # - Debian postrm: remove/purge/disappear are removals; upgrade, failed-upgrade,
@@ -11,8 +12,6 @@
 # - Arch Linux (nfpm): post_remove receives the removed package version.
 
 PKG_NAME="gui-for-singbox"
-SOCKET_UNIT="${PKG_NAME}-daemon.socket"
-SERVICE_UNIT="${PKG_NAME}-daemon.service"
 
 case "${1:-}" in
 '' | *[!0-9]*)
@@ -29,10 +28,6 @@ case "${1:-}" in
   fi
   ;;
 esac
-
-systemctl disable --now "$SERVICE_UNIT"
-systemctl disable --now "$SOCKET_UNIT"
-systemctl daemon-reload
 
 if getent group "$PKG_NAME" >/dev/null 2>&1; then
   echo "System group '$PKG_NAME' was not removed automatically."
